@@ -82,20 +82,6 @@ jobs:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
     steps:
-      # >>> workspace-local >>>
-      # Repo-local CI steps preserved across viva-template syncs by
-      # scripts/sync-workspace-workflows.py. Add workspace-specific steps
-      # (e.g. simulator system-dep installs) between these markers; the
-      # rest of this file is regenerated from viva-template.
-      - name: Ensure the publish CLI is present (latest dashboard main)
-        # uv.lock may pin a vivarium-workbench commit predating the publish CLI;
-        # force current main so `vivarium-workbench-publish` exists.
-        # --refresh-package: setup-uv caches uv's git clone of @main, so without this
-        # uv reuses a STALE cached commit and republishes a pre-merge bundle while
-        # the run stays green. Force a re-fetch of the tip.
-        run: uv pip install --refresh-package vivarium-workbench --reinstall-package vivarium-workbench "vivarium-workbench @ git+https://github.com/vivarium-collective/vivarium-workbench.git@main"
-
-      # <<< workspace-local <<<
       - uses: actions/checkout@v4
         with:
           # Workspaces commonly vendor ecosystem deps as git submodules under
@@ -116,6 +102,18 @@ jobs:
 
       - name: Install dependencies (incl. vivarium-workbench)
         run: uv sync --extra dev || uv sync
+
+      # >>> workspace-local >>>
+      - name: Ensure the publish CLI is present (latest dashboard main)
+        # Force the latest vivarium-workbench so the published bundle matches the
+        # always-latest hub frontend (plugins baked, current snapshot format).
+        # --refresh-package: setup-uv caches uv's git clone of @main, so without
+        # it a stale cached commit is reinstalled. Load-bearing where the default
+        # install does not pull vivarium-workbench (e.g. viva-biogears-studies
+        # keeps it in a separate extra). MUST run after Install dependencies so uv
+        # is on PATH (the workflow-sync previously mis-anchored it before setup-uv).
+        run: uv pip install --refresh-package vivarium-workbench --reinstall-package vivarium-workbench "vivarium-workbench @ git+https://github.com/vivarium-collective/vivarium-workbench.git@main"
+      # <<< workspace-local <<<
 
       - name: Resolve publish target
         # SUBPATH (default) vs CUSTOM DOMAIN (gh-pages root + CNAME), chosen by the
