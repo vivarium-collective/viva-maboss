@@ -48,5 +48,5 @@ jobs:
       python-version: "3.12"
       # Repos needing OS-level build deps set these (the ONLY per-repo edit);
       # empty for the vast majority. Space-separated, e.g. "libnetcdf-dev libmpich12".
-      apt-packages: ""
+      apt-packages: "tree"
       brew-packages: ""
